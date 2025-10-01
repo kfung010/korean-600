@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>韩语单词音变与词义测验</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+        
+        .quiz-area {
+            padding: 30px;
+        }
+        
+        .question-container {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .korean-word {
+            font-size: 3.5rem;
+            margin: 20px 0;
+            color: #2c3e50;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .speaker-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .speaker-btn:hover {
+            background: #2980b9;
+            transform: scale(1.1);
+        }
+        
+        .speaker-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .speaker-btn.playing {
+            background: #e74c3c;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .options-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .option {
+            padding: 18px;
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .option:hover {
+            background: #e9ecef;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .option.correct {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        
+        .option.incorrect {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        
+        .feedback {
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin: 20px 0;
+            min-height: 30px;
+        }
+        
+        .correct-feedback {
+            color: #28a745;
+        }
+        
+        .incorrect-feedback {
+            color: #dc3545;
+        }
+        
+        .next-btn {
+            display: block;
+            width: 200px;
+            margin: 0 auto;
+            padding: 14px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .next-btn:hover {
+            background: #2980b9;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background: #f8f9fa;
+            padding: 15px;
+            border-top: 1px solid #dee2e6;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+        
+        .explanation {
+            background: #e9f7fe;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        
+        .stage-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .stage {
+            padding: 8px 16px;
+            margin: 0 10px;
+            border-radius: 20px;
+            background: #e9ecef;
+            font-weight: bold;
+        }
+        
+        .stage.active {
+            background: #3498db;
+            color: white;
+        }
+        
+        @media (max-width: 600px) {
+            .korean-word {
+                font-size: 2.5rem;
+            }
+            
+            .options-container {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .speaker-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🇰🇷 韩语单词音变与词义测验</h1>
+            <div class="subtitle">选择正确读音和中文意思</div>
+        </header>
+        
+        <div class="quiz-area">
+            <div class="stage-indicator">
+                <div class="stage active" id="stage1">读音选择</div>
+                <div class="stage" id="stage2">词义选择</div>
+            </div>
+            
+            <div class="question-container">
+                <button class="speaker-btn" id="speakerBtn">🔊</button>
+                <div class="korean-word" id="koreanWord">한국어</div>
+            </div>
+            
+            <div class="options-container" id="optionsContainer">
+                <!-- 选项将通过JavaScript动态生成 -->
+            </div>
+            
+            <div class="feedback" id="feedback"></div>
+            
+            <button class="next-btn" id="nextBtn">下一题</button>
+            
+            <div class="explanation" id="explanation">
+                提示：注意韩语中的音变现象，如连音化、鼻音化、送气化等
+            </div>
+        </div>
+        
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="score">0</div>
+                <div class="stat-label">得分</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="correctCount">0</div>
+                <div class="stat-label">正确</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="wrongCount">0</div>
+                <div class="stat-label">错误</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="questionCount">0</div>
+                <div class="stat-label">题目</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 韩语单词数据 - 从提供的文件中提取
+        const koreanWords = [
+            {word: "개", meaning: "狗"},
+            {word: "고양이", meaning: "猫"},
+            {word: "물고기", meaning: "鱼"},
+            {word: "새", meaning: "鸟"},
+            {word: "소", meaning: "牛"},
+            {word: "쥐", meaning: "老鼠"},
+            {word: "말", meaning: "马"},
+            {word: "날개", meaning: "翅膀"},
+            {word: "동물", meaning: "动物"},
+            {word: "기차", meaning: "火车"},
+            {word: "비행기", meaning: "飞机"},
+            {word: "차", meaning: "汽车"},
+            {word: "트럭", meaning: "卡车"},
+            {word: "자전거", meaning: "自行车"},
+            {word: "버스", meaning: "公交车"},
+            {word: "배", meaning: "船;梨;胃"},
+            {word: "선박", meaning: "商船"},
+            {word: "타이어", meaning: "轮胎"},
+            {word: "기름", meaning: "油;汽油"},
+            {word: "엔진", meaning: "引擎"},
+            {word: "기차표", meaning: "火车票"},
+            {word: "교통", meaning: "交通;运输"},
+            {word: "도시", meaning: "城市"},
+            {word: "집", meaning: "房子"},
+            {word: "길", meaning: "街道"},
+            {word: "도로", meaning: "道路"},
+            {word: "공항", meaning: "机场"},
+            {word: "기차역", meaning: "火车站"},
+            {word: "다리", meaning: "桥;腿"},
+            {word: "호텔", meaning: "酒店"},
+            {word: "식당", meaning: "餐厅"},
+            {word: "농장", meaning: "农场"},
+            {word: "재판소", meaning: "法院"},
+            {word: "학교", meaning: "学校"},
+            {word: "사무실", meaning: "办公室"},
+            {word: "방", meaning: "房间"},
+            {word: "마을", meaning: "村庄,城镇"},
+            {word: "대학교", meaning: "大学"},
+            {word: "클럽", meaning: "俱乐部"},
+            {word: "술집", meaning: "酒吧"},
+            {word: "공원", meaning: "公园"},
+            {word: "캠프", meaning: "营地"},
+            {word: "가게", meaning: "商店"},
+            {word: "극장", meaning: "剧院"},
+            {word: "도서관", meaning: "图书馆"},
+            {word: "병원", meaning: "医院"},
+            {word: "교회", meaning: "教堂"},
+            {word: "시장", meaning: "市场"},
+            {word: "나라", meaning: "国家"},
+            {word: "건물", meaning: "建筑物"},
+            {word: "바닥", meaning: "地板"},
+            {word: "공간", meaning: "空间,房间"},
+            {word: "은행", meaning: "银行"},
+            {word: "위치", meaning: "位置"},
+            {word: "모자", meaning: "帽子"},
+            {word: "드레스", meaning: "连衣裙"},
+            {word: "양복", meaning: "西装"},
+            {word: "치마", meaning: "裙子"},
+            {word: "티셔츠", meaning: "T恤"},
+            {word: "바지", meaning: "裤子"},
+            {word: "신발", meaning: "鞋子"},
+            {word: "주머니", meaning: "口袋"},
+            {word: "코트", meaning: "外套"},
+            {word: "얼룩", meaning: "污渍"},
+            {word: "옷", meaning: "衣服"},
+            {word: "빨간색", meaning: "红色"},
+            {word: "초록색", meaning: "绿色"},
+            {word: "파랑색", meaning: "蓝色"},
+            {word: "노랑색", meaning: "黄色"},
+            {word: "곤색", meaning: "海军蓝"},
+            {word: "분홍색", meaning: "粉色"},
+            {word: "갈색", meaning: "棕色"},
+            {word: "오랜지색", meaning: "橙色"},
+            {word: "검은색", meaning: "黑色"},
+            {word: "하얀색", meaning: "白色"},
+            {word: "회색", meaning: "灰色"},
+            {word: "색깔", meaning: "颜色"},
+            {word: "아들", meaning: "儿子"},
+            {word: "딸", meaning: "女儿"},
+            {word: "엄마", meaning: "妈妈"},
+            {word: "아빠", meaning: "爸爸"},
+            {word: "부모님", meaning: "父母"},
+            {word: "애기", meaning: "婴儿"},
+            {word: "남자", meaning: "男人"},
+            {word: "여자", meaning: "女人"},
+            {word: "형", meaning: "哥哥(男称)"},
+            {word: "누나", meaning: "姐姐(男称)"},
+            {word: "오빠", meaning: "哥哥(女称)"},
+            {word: "언니", meaning: "姐姐(女称)"},
+            {word: "할아버지", meaning: "爷爷"},
+            {word: "할머니", meaning: "奶奶"},
+            {word: "남편", meaning: "丈夫"},
+            {word: "아내", meaning: "妻子"},
+            {word: "왕", meaning: "国王"},
+            {word: "여왕", meaning: "女王"},
+            {word: "대통령", meaning: "总统"},
+            {word: "옆집 사람", meaning: "邻居"},
+            {word: "여자아이", meaning: "小女孩"},
+            {word: "남자아이", meaning: "小男孩"},
+            {word: "성인", meaning: "成人"},
+            {word: "인간", meaning: "人类"},
+            {word: "친구", meaning: "朋友"},
+            {word: "피해자", meaning: "受害者"},
+            {word: "선수", meaning: "选手"},
+            {word: "팬", meaning: "粉丝"},
+            {word: "군중", meaning: "人群"},
+            {word: "사람", meaning: "人"},
+            {word: "선생님", meaning: "老师"},
+            {word: "학생", meaning: "学生"},
+            {word: "변호사", meaning: "律师"},
+            {word: "의사", meaning: "医生"},
+            {word: "환자", meaning: "病人"},
+            {word: "웨이터", meaning: "服务员"},
+            {word: "비서", meaning: "秘书"},
+            {word: "신부님", meaning: "神父"},
+            {word: "경찰", meaning: "警察"},
+            {word: "군대", meaning: "军队"},
+            {word: "군인", meaning: "军人"},
+            {word: "예술가", meaning: "艺术家"},
+            {word: "저자", meaning: "作者"},
+            {word: "매니저", meaning: "经理"},
+            {word: "기자", meaning: "记者"},
+            {word: "배우", meaning: "演员"},
+            {word: "직업", meaning: "职业"},
+            {word: "종교", meaning: "宗教"},
+            {word: "천국", meaning: "天堂"},
+            {word: "지옥", meaning: "地狱"},
+            {word: "죽음", meaning: "死亡"},
+            {word: "약", meaning: "药"},
+            {word: "돈", meaning: "钱"},
+            {word: "원", meaning: "韩元"},
+            {word: "지폐", meaning: "纸币"},
+            {word: "결혼", meaning: "婚姻"},
+            {word: "결혼식", meaning: "婚礼"},
+            {word: "팀", meaning: "团队"},
+            {word: "인종", meaning: "种族"},
+            {word: "섹스", meaning: "性"},
+            {word: "성별", meaning: "性别"},
+            {word: "살인", meaning: "谋杀"},
+            {word: "교도소", meaning: "监狱"},
+            {word: "기술", meaning: "技术"},
+            {word: "정력", meaning: "精力,能量"},
+            {word: "전쟁", meaning: "战争"},
+            {word: "평화", meaning: "和平"},
+            {word: "공격", meaning: "攻击"},
+            {word: "선거", meaning: "选举"},
+            {word: "잡지", meaning: "杂志"},
+            {word: "신문", meaning: "报纸"},
+            {word: "독", meaning: "毒药"},
+            {word: "총", meaning: "枪"},
+            {word: "스포츠", meaning: "运动"},
+            {word: "경주", meaning: "比赛"},
+            {word: "운동", meaning: "锻炼"},
+            {word: "공", meaning: "球"},
+            {word: "게임", meaning: "游戏"},
+            {word: "가격", meaning: "价格"},
+            {word: "계약서", meaning: "合同"},
+            {word: "마약", meaning: "毒品"},
+            {word: "간판", meaning: "招牌"},
+            {word: "과학", meaning: "科学"},
+            {word: "하느님", meaning: "神"},
+            {word: "밴드", meaning: "乐队"},
+            {word: "노래", meaning: "歌曲"},
+            {word: "악기", meaning: "乐器"},
+            {word: "음악", meaning: "音乐"},
+            {word: "영화", meaning: "电影"},
+            {word: "미술", meaning: "艺术"},
+            {word: "커피", meaning: "咖啡"},
+            {word: "차", meaning: "茶"},
+            {word: "맥주", meaning: "啤酒"},
+            {word: "주스", meaning: "果汁"},
+            {word: "물", meaning: "水"},
+            {word: "우유", meaning: "牛奶"},
+            {word: "음료수", meaning: "饮料"},
+            {word: "계란", meaning: "鸡蛋"},
+            {word: "치즈", meaning: "奶酪"},
+            {word: "국물", meaning: "汤,肉汤"},
+            {word: "케이크", meaning: "蛋糕"},
+            {word: "닭", meaning: "鸡"},
+            {word: "돼지고기", meaning: "猪肉"},
+            {word: "소고기", meaning: "牛肉"},
+            {word: "사과", meaning: "苹果"},
+            {word: "바나나", meaning: "香蕉"},
+            {word: "오렌지", meaning: "橙子"},
+            {word: "레몬", meaning: "柠檬"},
+            {word: "옥수수", meaning: "玉米"},
+            {word: "쌀", meaning: "生米"},
+            {word: "밥", meaning: "米饭;餐"},
+            {word: "식용유", meaning: "食用油"},
+            {word: "씨", meaning: "种子"},
+            {word: "칼", meaning: "刀"},
+            {word: "숟가락", meaning: "勺子"},
+            {word: "포크", meaning: "叉子"},
+            {word: "접시", meaning: "盘子"},
+            {word: "컵", meaning: "杯子"},
+            {word: "아침", meaning: "早晨;早餐"},
+            {word: "점심", meaning: "午餐"},
+            {word: "저녁", meaning: "晚餐;晚上"},
+            {word: "설탕", meaning: "糖"},
+            {word: "소금", meaning: "盐"},
+            {word: "병", meaning: "瓶子"},
+            {word: "음식", meaning: "食物"},
+            {word: "책상", meaning: "书桌"},
+            {word: "탁자", meaning: "咖啡桌"},
+            {word: "식탁", meaning: "餐桌"},
+            {word: "의자", meaning: "椅子"},
+            {word: "침대", meaning: "床"},
+            {word: "꿈", meaning: "梦"},
+            {word: "창문", meaning: "窗户"},
+            {word: "문", meaning: "门"},
+            {word: "침실", meaning: "卧室"},
+            {word: "부엌", meaning: "厨房"},
+            {word: "화장실", meaning: "卫生间"},
+            {word: "연필", meaning: "铅笔"},
+            {word: "볼펜", meaning: "钢笔"},
+            {word: "사진", meaning: "照片"},
+            {word: "비누", meaning: "肥皂"},
+            {word: "책", meaning: "书"},
+            {word: "페이지", meaning: "页"},
+            {word: "열쇠", meaning: "钥匙"},
+            {word: "페인트", meaning: "油漆"},
+            {word: "편지", meaning: "信"},
+            {word: "메모", meaning: "笔记"},
+            {word: "벽", meaning: "墙"},
+            {word: "종이", meaning: "纸"},
+            {word: "천장", meaning: "天花板"},
+            {word: "지붕", meaning: "屋顶"},
+            {word: "수영장", meaning: "游泳池"},
+            {word: "자물쇠", meaning: "锁"},
+            {word: "전화기", meaning: "电话"},
+            {word: "정원", meaning: "花园"},
+            {word: "마당", meaning: "院子"},
+            {word: "바늘", meaning: "针"},
+            {word: "가방", meaning: "包"},
+            {word: "상자", meaning: "盒子"},
+            {word: "선물", meaning: "礼物"},
+            {word: "카드", meaning: "卡片"},
+            {word: "반지", meaning: "戒指"},
+            {word: "도구", meaning: "工具"},
+            {word: "시계", meaning: "钟表,手表"},
+            {word: "램프", meaning: "灯"},
+            {word: "휴대폰", meaning: "手机"},
+            {word: "네트워크", meaning: "网络"},
+            {word: "컴퓨터", meaning: "电脑"},
+            {word: "노트북", meaning: "笔记本电脑"},
+            {word: "화면", meaning: "屏幕"},
+            {word: "카메라", meaning: "相机"},
+            {word: "텔레비전", meaning: "电视"},
+            {word: "라디오", meaning: "收音机"},
+            {word: "머리", meaning: "头"},
+            {word: "목", meaning: "脖子"},
+            {word: "얼굴", meaning: "脸"},
+            {word: "턱수염", meaning: "胡须"},
+            {word: "머리카락", meaning: "头发"},
+            {word: "눈", meaning: "眼睛"},
+            {word: "입", meaning: "嘴"},
+            {word: "입술", meaning: "嘴唇"},
+            {word: "코", meaning: "鼻子"},
+            {word: "이빨", meaning: "牙齿"},
+            {word: "귀", meaning: "耳朵"},
+            {word: "눈물", meaning: "眼泪"},
+            {word: "혀", meaning: "舌头"},
+            {word: "등", meaning: "背部"},
+            {word: "허리", meaning: "腰部"},
+            {word: "발가락", meaning: "脚趾"},
+            {word: "손가락", meaning: "手指"},
+            {word: "발", meaning: "脚"},
+            {word: "손", meaning: "手"},
+            {word: "팔", meaning: "手臂"},
+            {word: "어깨", meaning: "肩膀"},
+            {word: "심장", meaning: "心脏"},
+            {word: "피", meaning: "血液"},
+            {word: "뇌", meaning: "大脑"},
+            {word: "무릎", meaning: "膝盖"},
+            {word: "땀", meaning: "汗水"},
+            {word: "병", meaning: "疾病"},
+            {word: "뼈", meaning: "骨头"},
+            {word: "목소리", meaning: "声音"},
+            {word: "피부", meaning: "皮肤"},
+            {word: "몸", meaning: "身体"},
+            {word: "바다", meaning: "海,海洋"},
+            {word: "강", meaning: "河流"},
+            {word: "산", meaning: "山"},
+            {word: "비", meaning: "雨"},
+            {word: "눈", meaning: "雪;眼睛"},
+            {word: "달", meaning: "月亮;月份"},
+            {word: "세계", meaning: "世界"},
+            {word: "지구", meaning: "地球"},
+            {word: "숲", meaning: "森林"},
+            {word: "하늘", meaning: "天空"},
+            {word: "식물", meaning: "植物"},
+            {word: "바람", meaning: "风"},
+            {word: "토양", meaning: "土壤"},
+            {word: "꽃", meaning: "花"},
+            {word: "계곡", meaning: "山谷"},
+            {word: "뿌리", meaning: "根"},
+            {word: "호수", meaning: "湖"},
+            {word: "별", meaning: "星星"},
+            {word: "잔디", meaning: "草"},
+            {word: "나뭇잎", meaning: "叶子"},
+            {word: "공기", meaning: "空气"},
+            {word: "모래", meaning: "沙子"},
+            {word: "해변", meaning: "海滩"},
+            {word: "파도", meaning: "波浪"},
+            {word: "불", meaning: "火"},
+            {word: "어름", meaning: "冰"},
+            {word: "섬", meaning: "岛屿"},
+            {word: "언덕", meaning: "山丘"},
+            {word: "열", meaning: "发烧;热量"},
+            {word: "자연", meaning: "自然"},
+            {word: "유리", meaning: "玻璃"},
+            {word: "금속", meaning: "金属"},
+            {word: "플라스틱", meaning: "塑料"},
+            {word: "나무", meaning: "树,木材"},
+            {word: "돌", meaning: "石头"},
+            {word: "다이아몬드", meaning: "钻石"},
+            {word: "찰흙", meaning: "粘土"},
+            {word: "먼지", meaning: "灰尘"},
+            {word: "금", meaning: "黄金"},
+            {word: "구리", meaning: "铜"},
+            {word: "은", meaning: "银"},
+            {word: "재료", meaning: "材料"},
+            {word: "미터", meaning: "米"},
+            {word: "센티미터", meaning: "厘米"},
+            {word: "킬로미터", meaning: "千米"},
+            {word: "반", meaning: "一半"},
+            {word: "서클", meaning: "圆形"},
+            {word: "정사각형", meaning: "正方形"},
+            {word: "온도", meaning: "温度"},
+            {word: "날짜", meaning: "日期"},
+            {word: "무게", meaning: "重量"},
+            {word: "가장자리", meaning: "边缘"},
+            {word: "지도", meaning: "地图"},
+            {word: "점", meaning: "点"},
+            {word: "자음", meaning: "辅音"},
+            {word: "모음", meaning: "元音"},
+            {word: "가벼운", meaning: "轻的"},
+            {word: "소리", meaning: "声音"},
+            {word: "네", meaning: "是(正式)"},
+            {word: "아니요", meaning: "不(正式)"},
+            {word: "조각", meaning: "碎片"},
+            {word: "아픔", meaning: "疼痛"},
+            {word: "상처", meaning: "伤口"},
+            {word: "구멍", meaning: "洞"},
+            {word: "이미지", meaning: "图像"},
+            {word: "패턴", meaning: "模式"},
+            {word: "명사", meaning: "名词"},
+            {word: "동사", meaning: "动词"},
+            {word: "형용사", meaning: "形容词"},
+            {word: "위에", meaning: "上面"},
+            {word: "아래", meaning: "下面"},
+            {word: "측면", meaning: "侧面"},
+            {word: "뒷면", meaning: "背面"},
+            {word: "안에", meaning: "里面"},
+            {word: "밖에", meaning: "外面"},
+            {word: "왼쪽", meaning: "左边"},
+            {word: "오른쪽", meaning: "右边"},
+            {word: "곧장", meaning: "直接"},
+            {word: "북쪽", meaning: "北"},
+            {word: "남쪽", meaning: "南"},
+            {word: "동쪽", meaning: "东"},
+            {word: "서쪽", meaning: "西"},
+            {word: "방향", meaning: "方向"},
+            {word: "여름", meaning: "夏天"},
+            {word: "봄", meaning: "春天"},
+            {word: "겨울", meaning: "冬天"},
+            {word: "가을", meaning: "秋天"},
+            {word: "계절", meaning: "季节"},
+            {word: "공", meaning: "零;球"},
+            {word: "하나", meaning: "1"},
+            {word: "둘", meaning: "2"},
+            {word: "셋", meaning: "3"},
+            {word: "넷", meaning: "4"},
+            {word: "다섯", meaning: "5"},
+            {word: "여섯", meaning: "6"},
+            {word: "일곱", meaning: "7"},
+            {word: "여덟", meaning: "8"},
+            {word: "아홉", meaning: "9"},
+            {word: "열", meaning: "10"},
+            {word: "열하나", meaning: "11"},
+            {word: "열둘", meaning: "12"},
+            {word: "열셋", meaning: "13"},
+            {word: "열넷", meaning: "14"},
+            {word: "열다섯", meaning: "15"},
+            {word: "열여섯", meaning: "16"},
+            {word: "열일곱", meaning: "17"},
+            {word: "열여덟", meaning: "18"},
+            {word: "열아홉", meaning: "19"},
+            {word: "스물", meaning: "20"},
+            {word: "스물한", meaning: "21"},
+            {word: "스물두", meaning: "22"},
+            {word: "서른", meaning: "30"},
+            {word: "서른하나", meaning: "31"},
+            {word: "서른둘", meaning: "32"},
+            {word: "마흔", meaning: "40"},
+            {word: "마흔하나", meaning: "41"},
+            {word: "마흔둘", meaning: "42"},
+            {word: "쉰", meaning: "50"},
+            {word: "쉰하나", meaning: "51"},
+            {word: "쉰둘", meaning: "52"},
+            {word: "예순", meaning: "60"},
+            {word: "예순하나", meaning: "61"},
+            {word: "예순둘", meaning: "62"},
+            {word: "여든", meaning: "80"},
+            {word: "여든하나", meaning: "81"},
+            {word: "여든둘", meaning: "82"},
+            {word: "아흔", meaning: "90"},
+            {word: "아흔하나", meaning: "91"},
+            {word: "아흔둘", meaning: "92"},
+            {word: "백", meaning: "100"},
+            {word: "백하나", meaning: "101"},
+            {word: "백둘", meaning: "102"},
+            {word: "백십", meaning: "110"},
+            {word: "백십일", meaning: "111"},
+            {word: "천", meaning: "1000"},
+            {word: "천일", meaning: "1001"},
+            {word: "만", meaning: "10,000"},
+            {word: "십만", meaning: "100,000"},
+            {word: "백만", meaning: "1,000,000"},
+            {word: "천만", meaning: "10,000,000"},
+            {word: "억", meaning: "100,000,000"},
+            {word: "십억", meaning: "1,000,000,000"},
+            {word: "첫번째", meaning: "第一"},
+            {word: "둘째", meaning: "第二"},
+            {word: "세번째", meaning: "第三"},
+            {word: "네번째", meaning: "第四"},
+            {word: "다섯번째", meaning: "第五"},
+            {word: "번호", meaning: "号码"},
+            {word: "일월", meaning: "一月"},
+            {word: "이월", meaning: "二月"},
+            {word: "삼월", meaning: "三月"},
+            {word: "사월", meaning: "四月"},
+            {word: "오월", meaning: "五月"},
+            {word: "유월", meaning: "六月"},
+            {word: "칠월", meaning: "七月"},
+            {word: "팔월", meaning: "八月"},
+            {word: "구월", meaning: "九月"},
+            {word: "시월", meaning: "十月"},
+            {word: "십일월", meaning: "十一月"},
+            {word: "십이월", meaning: "十二月"},
+            {word: "월요일", meaning: "星期一"},
+            {word: "화요일", meaning: "星期二"},
+            {word: "수요일", meaning: "星期三"},
+            {word: "목요일", meaning: "星期四"},
+            {word: "금요일", meaning: "星期五"},
+            {word: "토요일", meaning: "星期六"},
+            {word: "일요일", meaning: "星期日"},
+            {word: "년", meaning: "年"},
+            {word: "달", meaning: "月"},
+            {word: "시간", meaning: "小时;时间"},
+            {word: "분", meaning: "分钟;人(敬语)"},
+            {word: "밤", meaning: "夜晚"},
+            {word: "일하다", meaning: "工作"},
+            {word: "놀다", meaning: "玩"},
+            {word: "걷다", meaning: "走"},
+            {word: "뛰다", meaning: "跑"},
+            {word: "운전하다", meaning: "开车"},
+            {word: "날다", meaning: "飞"},
+            {word: "수영하다", meaning: "游泳"},
+            {word: "가다", meaning: "去"},
+            {word: "멈추다", meaning: "停止"},
+            {word: "따르다", meaning: "跟随"},
+            {word: "생각하다", meaning: "思考"},
+            {word: "말하다", meaning: "说"},
+            {word: "먹다", meaning: "吃"},
+            {word: "마시다", meaning: "喝"},
+            {word: "죽이다", meaning: "杀"},
+            {word: "죽다", meaning: "死"},
+            {word: "웃다", meaning: "笑"},
+            {word: "울다", meaning: "哭"},
+            {word: "사다", meaning: "买"},
+            {word: "지불하다", meaning: "支付"},
+            {word: "팔다", meaning: "卖"},
+            {word: "쏘다", meaning: "射击"},
+            {word: "배우다", meaning: "学习"},
+            {word: "점프하다", meaning: "跳跃"},
+            {word: "냄새를 맡다", meaning: "闻"},
+            {word: "듣다", meaning: "听"},
+            {word: "맛보다", meaning: "尝"},
+            {word: "보다", meaning: "看"},
+            {word: "만지다", meaning: "触摸"},
+            {word: "뽀뽀하다", meaning: "亲吻"},
+            {word: "불타다", meaning: "燃烧"},
+            {word: "녹다", meaning: "融化"},
+            {word: "파다", meaning: "挖"},
+            {word: "폭발하다", meaning: "爆炸"},
+            {word: "앉다", meaning: "坐"},
+            {word: "서다", meaning: "站"},
+            {word: "사랑하다", meaning: "爱"},
+            {word: "지나가다", meaning: "经过"},
+            {word: "자르다", meaning: "切"},
+            {word: "싸우다", meaning: "打架"},
+            {word: "눕다", meaning: "躺下"},
+            {word: "춤추다", meaning: "跳舞"},
+            {word: "자다", meaning: "睡觉"},
+            {word: "깨다", meaning: "醒来"},
+            {word: "노래하다", meaning: "唱歌"},
+            {word: "세다", meaning: "数"},
+            {word: "결혼하다", meaning: "结婚"},
+            {word: "기도하다", meaning: "祈祷"},
+            {word: "이기다", meaning: "赢"},
+            {word: "지다", meaning: "输"},
+            {word: "섞다", meaning: "混合"},
+            {word: "구부리다", meaning: "弯曲"},
+            {word: "씻다", meaning: "洗"},
+            {word: "요리하다", meaning: "烹饪"},
+            {word: "열다", meaning: "打开"},
+            {word: "닫다", meaning: "关闭"},
+            {word: "쓰다", meaning: "写"},
+            {word: "부르다", meaning: "叫"},
+            {word: "돌다", meaning: "转"},
+            {word: "건설하다", meaning: "建造"},
+            {word: "가르치다", meaning: "教"},
+            {word: "자라다", meaning: "成长"},
+            {word: "그리다", meaning: "画"},
+            {word: "먹이다", meaning: "喂"},
+            {word: "잡다", meaning: "抓"},
+            {word: "던지다", meaning: "扔"},
+            {word: "청소하다", meaning: "清洁"},
+            {word: "찾다", meaning: "寻找"},
+            {word: "넘어지다", meaning: "摔倒"},
+            {word: "밀다", meaning: "推"},
+            {word: "당기다", meaning: "拉"},
+            {word: "들다", meaning: "花费;携带"},
+            {word: "망가지다", meaning: "损坏"},
+            {word: "깨지다", meaning: "打破"},
+            {word: "입다", meaning: "穿"},
+            {word: "흔들다", meaning: "摇动"},
+            {word: "서명하다", meaning: "签名"},
+            {word: "패다", meaning: "打"},
+            {word: "들어올리다", meaning: "举起"},
+            {word: "길다", meaning: "长"},
+            {word: "짧다", meaning: "短"},
+            {word: "키가 크다", meaning: "高"},
+            {word: "키가 작다", meaning: "矮"},
+            {word: "넓다", meaning: "宽"},
+            {word: "크다", meaning: "大"},
+            {word: "작다", meaning: "小"},
+            {word: "느리다", meaning: "慢"},
+            {word: "빠르다", meaning: "快"},
+            {word: "뜨겁다", meaning: "热"},
+            {word: "차겁다", meaning: "冷"},
+            {word: "따뜻하다", meaning: "温暖"},
+            {word: "선선하다", meaning: "凉爽"},
+            {word: "새롭다", meaning: "新"},
+            {word: "오래되다", meaning: "旧(物品)"},
+            {word: "젊다", meaning: "年轻"},
+            {word: "늙다", meaning: "老(人)"},
+            {word: "좋다", meaning: "好"},
+            {word: "나쁘다", meaning: "坏"},
+            {word: "젖다", meaning: "湿"},
+            {word: "건조하다", meaning: "干燥"},
+            {word: "아프다", meaning: "生病,疼痛"},
+            {word: "건강하다", meaning: "健康"},
+            {word: "시끄럽다", meaning: "吵闹"},
+            {word: "조용하다", meaning: "安静"},
+            {word: "행복하다", meaning: "快乐"},
+            {word: "슬프다", meaning: "悲伤"},
+            {word: "아름답다", meaning: "美丽"},
+            {word: "못생기다", meaning: "丑陋"},
+            {word: "귀머거리", meaning: "聋人"},
+            {word: "맹인", meaning: "盲人"},
+            {word: "착하다", meaning: "善良"},
+            {word: "가난하다", meaning: "贫穷"},
+            {word: "부유하다", meaning: "富有"},
+            {word: "두껍다", meaning: "厚"},
+            {word: "얇다", meaning: "薄"},
+            {word: "비싸다", meaning: "贵"},
+            {word: "싸다", meaning: "便宜"},
+            {word: "평탄하다", meaning: "平坦"},
+            {word: "구부러지다", meaning: "弯曲"},
+            {word: "끼다", meaning: "戴"},
+            {word: "헐렁하다", meaning: "宽松"},
+            {word: "놉다", meaning: "高"},
+            {word: "낮다", meaning: "低"},
+            {word: "딱딱하다", meaning: "硬"},
+            {word: "부드럽다", meaning: "软"},
+            {word: "깊다", meaning: "深"},
+            {word: "얕다", meaning: "浅"},
+            {word: "깨끗하다", meaning: "干净"},
+            {word: "더럽다", meaning: "脏"},
+            {word: "힘이 세다", meaning: "强壮"},
+            {word: "약하다", meaning: "弱"},
+            {word: "살다", meaning: "活"},
+            {word: "무겁다", meaning: "重"},
+            {word: "가볍다", meaning: "轻"},
+            {word: "어둡다", meaning: "暗"},
+            {word: "밝다", meaning: "亮"},
+            {word: "인기가 많다", meaning: "受欢迎"},
+            {word: "저", meaning: "我(正式);那个"},
+            {word: "나", meaning: "我(非正式)"},
+            {word: "그", meaning: "那个;他;她;它"},
+            {word: "우리", meaning: "我们;我们的"},
+            {word: "상대방", meaning: "对方"},
+            {word: "저의", meaning: "我的(正式)"},
+            {word: "내", meaning: "我的(非正式)"},
+            {word: "당신", meaning: "你(正式)"},
+            {word: "내가", meaning: "我(主语)"},
+            {word: "네가", meaning: "你"},
+            {word: "너희들", meaning: "你们"}
+        ];
+
+        // 音变规则映射表 - 包含所有600个单词的音变形式
+        const soundChangeMap = {
+            // 名词类
+            "개": "개",
+            "고양이": "고양이",
+            "물고기": "물꼬기",
+            "새": "새",
+            "소": "소",
+            "쥐": "쥐",
+            "말": "말",
+            "날개": "날개",
+            "동물": "동물",
+            "기차": "기차",
+            "비행기": "비행기",
+            "차": "차",
+            "트럭": "트럭",
+            "자전거": "자전거",
+            "버스": "버스",
+            "배": "배",
+            "선박": "선박",
+            "타이어": "타이어",
+            "기름": "기름",
+            "엔진": "엔진",
+            "기차표": "기차표",
+            "교통": "교통",
+            "도시": "도시",
+            "집": "집",
+            "길": "길",
+            "도로": "도로",
+            "공항": "공항",
+            "기차역": "기차역",
+            "다리": "다리",
+            "호텔": "호텔",
+            "식당": "식당",
+            "농장": "농장",
+            "재판소": "재판소",
+           "학교": "학교",
+            "사무실": "사무실",
+            "방": "방",
+            "마을": "마을",
+            "대학교": "대학교",
+            "클럽": "클럽",
+            "술집": "술찝",
+            "공원": "공원",
+            "캠프": "캠프",
+            "가게": "가게",
+            "극장": "극장",
+            "도서관": "도서관",
+            "병원": "병원",
+            "교회": "교회",
+            "시장": "시장",
+            "나라": "나라",
+            "건물": "건물",
+            "바닥": "바닥",
+            "공간": "공간",
+            "은행": "은행",
+            "위치": "위치",
+            "모자": "모자",
+            "드레스": "드레스",
+            "양복": "양복",
+            "치마": "치마",
+            "티셔츠": "티셔츠",
+            "바지": "바지",
+            "신발": "신발",
+            "주머니": "주머니",
+            "코트": "코트",
+            "얼룩": "얼룩",
+            "옷": "옷",
+            "빨간색": "빨간색",
+            "초록색": "초록색",
+            "파랑색": "파랑색",
+            "노랑색": "노랑색",
+            "곤색": "곤색",
+            "분홍색": "분홍색",
+            "갈색": "갈색",
+            "오렌지색": "오렌지색",
+            "검은색": "거믄색",
+            "하얀색": "하얀색",
+            "회색": "회색",
+            "색깔": "색깔",
+            
+            // 人物类
+            "아들": "아들",
+            "딸": "딸",
+            "엄마": "엄마",
+            "아빠": "아빠",
+            "부모님": "부모님",
+            "애기": "애기",
+            "남자": "남자",
+            "여자": "여자",
+            "형": "형",
+            "누나": "누나",
+            "오빠": "오빠",
+            "언니": "언니",
+            "할아버지": "하라버지",
+            "할머니": "할머니",
+            "남편": "남편",
+            "아내": "아내",
+            "왕": "왕",
+            "여왕": "여왕",
+            "대통령": "대통령",
+            "옆집 사람": "엽찝 사름",
+            "여자아이": "여자아이",
+            "남자아이": "남자아이",
+            "성인": "성인",
+            "인간": "인간",
+            "친구": "친구",
+            "피해자": "피해자",
+            "선수": "선수",
+            "팬": "팬",
+            "군중": "군중",
+            "사람": "사람",
+            "선생님": "선생님",
+            "학생": "학쌩",
+            "변호사": "변호사",
+            "의사": "의사",
+            "환자": "환자",
+            "웨이터": "웨이터",
+            "비서": "비서",
+            "신부님": "신부님",
+            "경찰": "경찰",
+            "군대": "군대",
+            "군인": "군인",
+            "예술가": "예술가",
+            "저자": "저자",
+            "매니저": "매니저",
+            "기자": "기자",
+            "배우": "배우",
+            
+            // 其他名词
+            "직업": "직업",
+            "종교": "종교",
+            "천국": "천국",
+            "지옥": "지옥",
+            "죽음": "죽음",
+            "약": "약",
+            "돈": "돈",
+            "원": "원",
+            "지폐": "지폐",
+            "결혼": "결혼",
+            "결혼식": "결혼식",
+            "팀": "팀",
+            "인종": "인종",
+            "섹스": "쎅쓰",
+            "성별": "성별",
+            "살인": "사린",
+            "교도소": "교도소",
+            "기술": "기술",
+            "정력": "정력",
+            "전쟁": "전쟁",
+            "평화": "평화",
+            "공격": "공격",
+            "선거": "선거",
+            "잡지": "잡찌",
+            "신문": "신문",
+            "독": "독",
+            "총": "총",
+            "스포츠": "스포츠",
+            "경주": "경주",
+            "운동": "운동",
+            "공": "공",
+            "게임": "게임",
+            "가격": "가격",
+            "계약서": "게약써",
+            "마약": "마약",
+            "간판": "간판",
+            "과학": "과학",
+            "하느님": "하느님",
+            "밴드": "밴드",
+            "노래": "노래",
+            "악기": "악끼",
+            "음악": "으막",
+            "영화": "영화",
+            "미술": "미술",
+            
+            // 食物饮料
+            "커피": "커피",
+            "차": "차",
+            "맥주": "맥쭈",
+            "주스": "주쓰",
+            "물": "물",
+            "우유": "우유",
+            "음료수": "음뇨수",
+            "계란": "계란",
+            "치즈": "치즈",
+            "국물": "궁물",
+            "케이크": "케이크",
+            "닭": "닥",
+            "돼지고기": "돼지고기",
+            "소고기": "소고기",
+            "사과": "사과",
+            "바나나": "바나나",
+            "오렌지": "오렌지",
+            "레몬": "레몬",
+            "옥수수": "옥쑤수",
+            "쌀": "쌀",
+            "밥": "밥",
+            "식용유": "식용유",
+            "씨": "씨",
+            "칼": "칼",
+            "숟가락": "숟까락",
+            "포크": "포크",
+            "접시": "접씨",
+            "컵": "컵",
+            "아침": "아침",
+            "점심": "점심",
+            "저녁": "저녁",
+            "설탕": "설탕",
+            "소금": "소금",
+            "병": "병",
+            "음식": "음식",
+            
+            // 家居物品
+            "책상": "책쌍",
+            "탁자": "탁짜",
+            "식탁": "식탁",
+            "의자": "의자",
+            "침대": "침대",
+            "꿈": "꿈",
+            "창문": "창문",
+            "문": "문",
+            "침실": "침실",
+            "부엌": "부엌",
+            "화장실": "화장실",
+            "연필": "연필",
+            "볼펜": "볼펜",
+            "사진": "사진",
+            "비누": "비누",
+            "책": "책",
+            "페이지": "페이지",
+            "열쇠": "열쇠",
+            "페인트": "페인트",
+            "편지": "편지",
+            "메모": "메모",
+            "벽": "벽",
+            "종이": "종이",
+            "천장": "천장",
+            "지붕": "지붕",
+            "수영장": "수영장",
+            "자물쇠": "자물쇠",
+            "전화기": "전화기",
+            "정원": "정원",
+            "마당": "마당",
+            "바늘": "바늘",
+            "가방": "가방",
+            "상자": "상자",
+            "선물": "선물",
+            "카드": "카드",
+            "반지": "반지",
+            "도구": "도구",
+            "시계": "시계",
+            "램프": "램프",
+            "휴대폰": "휴대폰",
+            "네트워크": "네트워크",
+            "컴퓨터": "컴퓨터",
+            "노트북": "노트북",
+            "화면": "화면",
+            "카메라": "카메라",
+            "텔레비전": "텔레비전",
+            "라디오": "라디오",
+            
+            // 身体部位
+            "머리": "머리",
+            "목": "목",
+            "얼굴": "얼굴",
+            "턱수염": "턱수염",
+            "머리카락": "머리카락",
+            "눈": "눈",
+            "입": "입",
+            "입술": "입쑬",
+            "코": "코",
+            "이빨": "이빨",
+            "귀": "귀",
+            "눈물": "눈물",
+            "혀": "혀",
+            "등": "등",
+            "허리": "허리",
+            "발가락": "발까락",
+            "손가락": "손가락",
+            "발": "발",
+            "손": "손",
+            "팔": "팔",
+            "어깨": "어깨",
+            "심장": "심장",
+            "피": "피",
+            "뇌": "뇌",
+            "무릎": "무릎",
+            "땀": "땀",
+            "병": "병",
+            "뼈": "뼈",
+            "목소리": "목쏘리",
+            "피부": "피부",
+            "몸": "몸",
+            
+            // 自然
+            "바다": "바다",
+            "강": "강",
+            "산": "산",
+            "비": "비",
+            "눈": "눈",
+            "달": "달",
+            "세계": "세계",
+            "지구": "지구",
+            "숲": "숲",
+            "하늘": "하늘",
+            "식물": "싱물",
+            "바람": "바람",
+            "토양": "토양",
+            "꽃": "꼳",
+            "계곡": "계곡",
+            "뿌리": "뿌리",
+            "호수": "호수",
+            "별": "별",
+            "잔디": "잔디",
+            "나뭇잎": "나뭇잎",
+            "공기": "공기",
+            "모래": "모래",
+            "해변": "해변",
+            "파도": "파도",
+            "불": "불",
+            "어름": "어름",
+            "섬": "섬",
+            "언덕": "언덕",
+            "열": "열",
+            "자연": "자연",
+            
+            // 材料
+            "유리": "유리",
+            "금속": "금속",
+            "플라스틱": "플라스틱",
+            "나무": "나무",
+            "돌": "돌",
+            "다이아몬드": "다이아몬드",
+            "찰흙": "찰흑",
+            "먼지": "먼지",
+            "금": "금",
+            "구리": "구리",
+            "은": "은",
+            "재료": "재료",
+            
+            // 其他
+            "미터": "미터",
+            "센티미터": "센티미터",
+            "킬로미터": "킬로미터",
+            "반": "반",
+            "서클": "서클",
+            "정사각형": "정사가켱",
+            "온도": "온도",
+            "날짜": "날짜",
+            "무게": "무게",
+            "가장자리": "가장자리",
+            "지도": "지도",
+            "점": "점",
+            "자음": "자음",
+            "모음": "모음",
+            "가벼운": "가벼운",
+            "소리": "소리",
+            "네": "네",
+            "아니요": "아니요",
+            "조각": "조각",
+            "아픔": "아픔",
+            "상처": "상처",
+            "구멍": "구멍",
+            "이미지": "이미지",
+            "패턴": "패턴",
+            "명사": "명사",
+            "동사": "동사",
+            "형용사": "형용사",
+            "위에": "위에",
+            "아래": "아래",
+            "측면": "층면",
+            "뒷면": "뒨면",
+            "안에": "아네",
+            "밖에": "바께",
+            "왼쪽": "왼쪽",
+            "오른쪽": "오른쪽",
+            "곧장": "곧짱",
+            "북쪽": "북쪽",
+            "남쪽": "남쪽",
+            "동쪽": "동쪽",
+            "서쪽": "서쪽",
+            "방향": "방향",
+            "여름": "여름",
+            "봄": "봄",
+            "겨울": "겨울",
+            "가을": "가을",
+            "계절": "계절",
+            
+            // 数字
+            "공": "공",
+            "하나": "하나",
+            "둘": "둘",
+            "셋": "섿",
+            "넷": "넫",
+            "다섯": "다섣",
+            "여섯": "여섣",
+            "일곱": "일곱",
+            "여덟": "여덜",
+            "아홉": "아홉",
+            "열": "열",
+            "열하나": "열하나",
+            "열둘": "열둘",
+            "열셋": "열섿",
+            "열넷": "열넫",
+            "열다섯": "열다섣",
+            "열여섯": "여려섣",
+            "열일곱": "여릴곱",
+            "열여덟": "여려덜",
+            "열아홉": "여라홉",
+            "스물": "스물",
+            "스물한": "스물한",
+            "스물두": "스물두",
+            "서른": "서른",
+            "서른하나": "서른하나",
+            "서른둘": "서른둘",
+            "마흔": "마흔",
+            "마흔하나": "마흔하나",
+            "마흔둘": "마흔둘",
+            "쉰": "쉰",
+            "쉰하나": "쉰하나",
+            "쉰둘": "쉰둘",
+            "예순": "예순",
+            "예순하나": "예순하나",
+            "예순둘": "예순둘",
+            "여든": "여든",
+            "여든하나": "여든하나",
+            "여든둘": "여든둘",
+            "아흔": "아흔",
+            "아흔하나": "아흔하나",
+            "아흔둘": "아흔둘",
+            "백": "백",
+            "백하나": "백하나",
+            "백둘": "백뚤",
+            "백십": "백씹",
+            "백십일": "백씨빌",
+            "천": "천",
+            "천일": "처닐",
+            "만": "만",
+            "십만": "심만",
+            "백만": "뱅만",
+            "천만": "천만",
+            "억": "억",
+            "십억": "시벅",
+            
+            // 序数词
+            "첫번째": "섣번째",
+            "둘째": "둘째",
+            "세번째": "세번째",
+            "네번째": "네번째",
+            "다섯번째": "다섣번째",
+            "번호": "번호",
+            
+            // 月份
+            "일월": "이뤌",
+            "이월": "이월",
+            "삼월": "사뭘",
+            "사월": "사월",
+            "오월": "오월",
+            "유월": "유월",
+            "칠월": "치뤌",
+            "팔월": "파뤌",
+            "구월": "구월",
+            "시월": "시월",
+            "십일월": "시비뤌",
+            "십이월": "시비월",
+            
+            // 星期
+            "월요일": "워료일",
+            "화요일": "화요일",
+            "수요일": "수요일",
+            "목요일": "모교일",
+            "금요일": "그묘일",
+            "토요일": "토요일",
+            "일요일": "이료일",
+            
+            // 时间
+            "년": "년",
+            "달": "달",
+            "시간": "시간",
+            "분": "분",
+            "밤": "밤",
+            
+            // 动词 - 这里只列出部分，实际应该包含所有动词的音变形式
+            "일하다": "이라다",
+            "놀다": "놀다",
+            "걷다": "걷따",
+            "뛰다": "뛰다",
+            "운전하다": "운저나다",
+            "날다": "날다",
+            "수영하다": "수영하다",
+            "가다": "가다",
+            "멈추다": "멈추다",
+            "따르다": "따르다",
+            "생각하다": "생가카다",
+            "말하다": "마라다",
+            "먹다": "먹따",
+            "마시다": "마시다",
+            "죽이다": "주기다",
+            "죽다": "죽따",
+            "웃다": "웃따",
+            "울다": "울다",
+            "사다": "사다",
+            "지불하다": "지부라다",
+            "팔다": "팔다",
+            "쏘다": "쏘다",
+            "배우다": "배우다",
+            "점프하다": "점프하다",
+            "냄새를 맡다": "냄새를 맏따",
+            "듣다": "듣따",
+            "맛보다": "맏뽀다",
+            "보다": "보다",
+            "만지다": "만지다",
+            "뽀뽀하다": "뽀뽀하다",
+            "불타다": "불타다",
+            "녹다": "녹따",
+            "파다": "파다",
+            "폭발하다": "폭바라다",
+            "앉다": "안따",
+            "서다": "서다",
+            "사랑하다": "사랑하다",
+            "지나가다": "지나가다",
+            "자르다": "자르다",
+            "싸우다": "싸우다",
+            "눕다": "눕따",
+            "춤추다": "춤추다",
+            "자다": "자다",
+            "깨다": "깨다",
+            "노래하다": "노래하다",
+            "세다": "세다",
+            "결혼하다": "결혼하다",
+            "기도하다": "기도하다",
+            "이기다": "이기다",
+            "지다": "지다",
+            "섞다": "섣따",
+            "구부리다": "구부리다",
+            "씻다": "씯따",
+            "요리하다": "요리하다",
+            "열다": "열다",
+            "닫다": "닫따",
+            "쓰다": "쓰다",
+            "부르다": "부르다",
+            "돌다": "돌다",
+            "건설하다": "건서라다",
+            "가르치다": "가르치다",
+            "자라다": "자라다",
+            "그리다": "그리다",
+            "먹이다": "머기다",
+            "잡다": "잡따",
+            "던지다": "던지다",
+            "청소하다": "청소하다",
+            "찾다": "찯따",
+            "넘어지다": "너머지다",
+            "밀다": "밀다",
+            "당기다": "당기다",
+            "들다": "들다",
+            "망가지다": "망가지다",
+            "깨지다": "깨지다",
+            "입다": "입따",
+            "흔들다": "흔들다",
+            "서명하다": "서명하다",
+            "패다": "패다",
+            "들어올리다": "드러올리다",
+            
+            // 形容词
+            "길다": "길다",
+            "짧다": "짤따",
+            "키가 크다": "키가 크다",
+            "키가 작다": "키가 작다",
+            "넓다": "널따",
+            "크다": "크다",
+            "작다": "작다",
+            "느리다": "느리다",
+            "빠르다": "빠르다",
+            "뜨겁다": "뜨겁따",
+            "차겁다": "차겁따",
+            "따뜻하다": "따뜨타다",
+            "선선하다": "선선하다",
+            "새롭다": "새롭다",
+            "오래되다": "오래되다",
+            "젊다": "점따",
+            "늙다": "늑따",
+            "좋다": "조타",
+            "나쁘다": "나쁘다",
+            "젖다": "젇따",
+            "건조하다": "건조하다",
+            "아프다": "아프다",
+            "건강하다": "건강하다",
+            "시끄럽다": "시끄럽따",
+            "조용하다": "조용하다",
+            "행복하다": "행복하다",
+            "슬프다": "슬프다",
+            "아름답다": "아름답따",
+            "못생기다": "못생기다",
+            "착하다": "차카다",
+            "가난하다": "가난하다",
+            "부유하다": "부유하다",
+            "두껍다": "두껍따",
+            "얇다": "얄따",
+            "비싸다": "비싸다",
+            "싸다": "싸다",
+            "평탄하다": "평탄하다",
+            "구부러지다": "구부러지다",
+            "끼다": "끼다",
+            "헐렁하다": "헐렁하다",
+            "놉다": "놉따",
+            "낮다": "낮따",
+            "딱딱하다": "딱딱하다",
+            "부드럽다": "부드럽따",
+            "깊다": "깁따",
+            "얕다": "얕따",
+            "깨끗하다": "깨끗하다",
+            "더럽다": "더럽따",
+            "힘이 세다": "히미 세다",
+            "약하다": "야카다",
+            "살다": "살다",
+            "무겁다": "무겁따",
+            "가볍다": "가볍따",
+            "어둡다": "어둡따",
+            "밝다": "박따",
+            "인기가 많다": "인기가 만타",
+            
+            // 代词
+            "저": "저",
+            "나": "나",
+            "그": "그",
+            "우리": "우리",
+            "상대방": "상대방",
+            "저의": "저의",
+            "내": "내",
+            "당신": "당신",
+            "내가": "내가",
+            "네가": "네가",
+            "너희들": "너희들"
+        };
+
+        // 游戏状态
+        let gameState = {
+            currentWord: {},
+            correctPronunciation: '',
+            correctMeaning: '',
+            pronunciationOptions: [],
+            meaningOptions: [],
+            currentStage: 'pronunciation', // 'pronunciation' 或 'meaning'
+            score: 0,
+            correctCount: 0,
+            wrongCount: 0,
+            questionCount: 0,
+            answered: false
+        };
+
+        // DOM元素
+        const koreanWordEl = document.getElementById('koreanWord');
+        const optionsContainerEl = document.getElementById('optionsContainer');
+        const feedbackEl = document.getElementById('feedback');
+        const nextBtn = document.getElementById('nextBtn');
+        const explanationEl = document.getElementById('explanation');
+        const scoreEl = document.getElementById('score');
+        const correctCountEl = document.getElementById('correctCount');
+        const wrongCountEl = document.getElementById('wrongCount');
+        const questionCountEl = document.getElementById('questionCount');
+        const stage1El = document.getElementById('stage1');
+        const stage2El = document.getElementById('stage2');
+        const speakerBtn = document.getElementById('speakerBtn');
+
+        // 语音合成函数
+        function speakKorean(text) {
+            // 检查浏览器是否支持语音合成
+            if (!('speechSynthesis' in window)) {
+                alert('您的浏览器不支持语音合成功能，请使用现代浏览器如Chrome、Edge或Firefox');
+                return;
+            }
+
+            // 创建语音合成实例
+            const utterance = new SpeechSynthesisUtterance(text);
+            
+            // 设置语言为韩语
+            utterance.lang = 'ko-KR';
+            
+            // 设置语速和音调
+            utterance.rate = 0.9;
+            utterance.pitch = 1.0;
+            
+            // 开始播放时添加动画效果
+            speakerBtn.classList.add('playing');
+            
+            // 播放结束后移除动画效果
+            utterance.onend = function() {
+                speakerBtn.classList.remove('playing');
+            };
+            
+            // 播放错误处理
+            utterance.onerror = function(event) {
+                console.error('语音合成错误:', event);
+                speakerBtn.classList.remove('playing');
+                alert('发音失败，请检查浏览器设置或网络连接');
+            };
+            
+            // 开始语音合成
+            speechSynthesis.speak(utterance);
+        }
+
+        // 获取随机韩语单词
+        function getRandomKoreanWord() {
+            return koreanWords[Math.floor(Math.random() * koreanWords.length)];
+        }
+
+        // 获取单词的实际发音（考虑音变）
+        function getActualPronunciation(word) {
+            // 如果在音变映射表中，返回音变后的发音
+            if (soundChangeMap[word]) {
+                return soundChangeMap[word];
+            }
+            
+            // 否则返回原单词
+            return word;
+        }
+
+        // 生成发音干扰项
+        function generatePronunciationDistractors(correctPronunciation, word) {
+            const distractors = [];
+            
+            // 从音变映射表中随机选择不同的发音作为干扰项
+            const allPronunciations = Object.values(soundChangeMap);
+            const uniquePronunciations = [...new Set(allPronunciations)];
+            
+            // 添加一些常见错误发音
+            const commonErrors = [
+                word, // 原词（未应用音变）
+                word.split('').reverse().join(''), // 反转
+                word.replace(/[가-힣]/g, char => {
+                    // 替换为相似发音的字符
+                    const similarMap = {
+                        'ㄱ': 'ㅋ', 'ㅋ': 'ㄱ',
+                        'ㄷ': 'ㅌ', 'ㅌ': 'ㄷ',
+                        'ㅂ': 'ㅍ', 'ㅍ': 'ㅂ',
+                        'ㅈ': 'ㅊ', 'ㅊ': 'ㅈ'
+                    };
+                    return similarMap[char] || char;
+                })
+            ];
+            
+            const allPossible = [...uniquePronunciations, ...commonErrors];
+            
+            while (distractors.length < 2) {
+                const randomIndex = Math.floor(Math.random() * allPossible.length);
+                const randomPronunciation = allPossible[randomIndex];
+                
+                if (randomPronunciation !== correctPronunciation && 
+                    !distractors.includes(randomPronunciation) &&
+                    randomPronunciation.length > 0) {
+                    distractors.push(randomPronunciation);
+                }
+            }
+            
+            return distractors;
+        }
+
+        // 生成词义干扰项
+        function generateMeaningDistractors(correctMeaning) {
+            const distractors = [];
+            const allMeanings = koreanWords.map(word => word.meaning);
+            const uniqueMeanings = [...new Set(allMeanings)];
+            
+            while (distractors.length < 2) {
+                const randomIndex = Math.floor(Math.random() * uniqueMeanings.length);
+                const randomMeaning = uniqueMeanings[randomIndex];
+                
+                if (randomMeaning !== correctMeaning && 
+                    !distractors.includes(randomMeaning)) {
+                    distractors.push(randomMeaning);
+                }
+            }
+            
+            return distractors;
+        }
+
+        // 生成新题目
+        function generateQuestion() {
+            gameState.answered = false;
+            gameState.questionCount++;
+            gameState.currentStage = 'pronunciation';
+            
+            // 更新阶段指示器
+            stage1El.classList.add('active');
+            stage2El.classList.remove('active');
+            
+            // 获取随机韩语单词
+            gameState.currentWord = getRandomKoreanWord();
+            koreanWordEl.textContent = gameState.currentWord.word;
+            
+            // 获取正确发音（考虑音变）
+            gameState.correctPronunciation = getActualPronunciation(gameState.currentWord.word);
+            gameState.correctMeaning = gameState.currentWord.meaning;
+            
+            // 生成发音干扰项
+            const pronunciationDistractors = generatePronunciationDistractors(
+                gameState.correctPronunciation, 
+                gameState.currentWord.word
+            );
+            
+            // 组合发音选项
+            gameState.pronunciationOptions = [
+                gameState.correctPronunciation, 
+                ...pronunciationDistractors
+            ];
+            
+            // 随机排序发音选项
+            shuffleArray(gameState.pronunciationOptions);
+            
+            // 生成词义干扰项
+            const meaningDistractors = generateMeaningDistractors(gameState.correctMeaning);
+            
+            // 组合词义选项
+            gameState.meaningOptions = [
+                gameState.correctMeaning, 
+                ...meaningDistractors
+            ];
+            
+            // 随机排序词义选项
+            shuffleArray(gameState.meaningOptions);
+            
+            // 更新选项显示
+            updateOptions();
+            
+            // 重置反馈
+            feedbackEl.textContent = '';
+            feedbackEl.className = 'feedback';
+            explanationEl.textContent = '提示：注意韩语中的音变现象，如连音化、鼻音化、送气化等';
+            
+            // 隐藏下一题按钮
+            nextBtn.style.display = 'none';
+            
+            // 更新统计信息
+            updateStats();
+        }
+
+        // 数组随机排序
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // 更新选项显示
+        function updateOptions() {
+            optionsContainerEl.innerHTML = '';
+            
+            const options = gameState.currentStage === 'pronunciation' 
+                ? gameState.pronunciationOptions 
+                : gameState.meaningOptions;
+            
+            options.forEach((option, index) => {
+                const button = document.createElement('div');
+                button.className = 'option';
+                button.textContent = `${String.fromCharCode(65 + index)}. ${option}`;
+                button.onclick = () => checkAnswer(option);
+                optionsContainerEl.appendChild(button);
+            });
+        }
+
+        // 检查答案
+        function checkAnswer(selectedAnswer) {
+            if (gameState.answered) return;
+            
+            gameState.answered = true;
+            const buttons = document.querySelectorAll('.option');
+            let isCorrect = false;
+            
+            const correctAnswer = gameState.currentStage === 'pronunciation' 
+                ? gameState.correctPronunciation 
+                : gameState.correctMeaning;
+            
+            buttons.forEach(button => {
+                const buttonAnswer = button.textContent.split('. ')[1];
+                
+                if (buttonAnswer === correctAnswer) {
+                    button.classList.add('correct');
+                }
+                
+                if (buttonAnswer === selectedAnswer) {
+                    if (selectedAnswer === correctAnswer) {
+                        button.classList.add('correct');
+                        isCorrect = true;
+                    } else {
+                        button.classList.add('incorrect');
+                    }
+                }
+            });
+            
+            if (isCorrect) {
+                feedbackEl.textContent = '✓ 正确！';
+                feedbackEl.className = 'feedback correct-feedback';
+                
+                if (gameState.currentStage === 'pronunciation') {
+                    // 进入词义选择阶段
+                    gameState.currentStage = 'meaning';
+                    stage1El.classList.remove('active');
+                    stage2El.classList.add('active');
+                    updateOptions();
+                    gameState.answered = false;
+                    feedbackEl.textContent = '✓ 读音正确！现在选择中文意思';
+                } else {
+                    // 两个阶段都完成
+                    gameState.score += 10;
+                    gameState.correctCount++;
+                    nextBtn.style.display = 'block';
+                    
+                    explanationEl.innerHTML = `
+                        <strong>单词解析：</strong><br>
+                        韩语: ${gameState.currentWord.word}<br>
+                        实际发音: ${gameState.correctPronunciation}<br>
+                        中文意思: ${gameState.correctMeaning}
+                    `;
+                }
+            } else {
+                feedbackEl.textContent = '✗ 错误！';
+                feedbackEl.className = 'feedback incorrect-feedback';
+                gameState.wrongCount++;
+                nextBtn.style.display = 'block';
+                
+                if (gameState.currentStage === 'pronunciation') {
+                    explanationEl.innerHTML = `
+                        <strong>正确发音：${gameState.correctPronunciation}</strong><br>
+                        请记住这个读音，继续努力！
+                    `;
+                } else {
+                    explanationEl.innerHTML = `
+                        <strong>正确答案：${gameState.correctMeaning}</strong><br>
+                        请记住这个意思，继续努力！
+                    `;
+                }
+            }
+            
+            updateStats();
+        }
+
+        // 更新统计信息
+        function updateStats() {
+            scoreEl.textContent = gameState.score;
+            correctCountEl.textContent = gameState.correctCount;
+            wrongCountEl.textContent = gameState.wrongCount;
+            questionCountEl.textContent = gameState.questionCount;
+        }
+
+        // 初始化游戏
+        function initGame() {
+            generateQuestion();
+            nextBtn.onclick = generateQuestion;
+            
+            // 添加喇叭按钮点击事件
+            speakerBtn.onclick = function() {
+                // 停止当前可能正在播放的语音
+                speechSynthesis.cancel();
+                
+                // 播放当前单词的音变发音
+                speakKorean(gameState.correctPronunciation);
+            };
+        }
+
+        // 页面加载时开始游戏
+        window.onload = initGame;
+    </script>
+</body>
+</html>
